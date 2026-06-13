@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penjana Arah Multi-Page</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-color: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --border-color: #e2e8f0;
+            --btn-secondary: #e2e8f0;
+            --btn-secondary-text: #334155;
+            --input-bg: #f1f5f9;
+        }
+
+        .dark-theme {
+            --bg-color: #0f172a;
+            --card-color: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-color: #38bdf8;
+            --accent-hover: #7dd3fc;
+            --border-color: #334155;
+            --btn-secondary: #334155;
+            --btn-secondary-text: #f1f5f9;
+            --input-bg: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 380px;
+            background-color: var(--card-color);
+            padding: 24px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 16px;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        /* Logik Halaman Sembunyi/Papar */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Gaya Halaman 1: Pemilihan Perkataan */
+        .page-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .page-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .input-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .word-input {
+            width: 100%;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .word-input:focus {
+            border-color: var(--accent-color);
+        }
+
+        /* Gaya Halaman 2: Ruang Permainan */
+        .history-section {
+            min-height: 28px;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .history-item {
+            background-color: var(--bg-color);
+            padding: 2px 8px;
+            border-radius: 6px;
+            text-decoration: line-through;
+            opacity: 0.6;
+            font-weight: 500;
+        }
+
+        .main-display {
+            font-size: 3.2rem;
+            font-weight: 800;
+            color: var(--accent-color);
+            margin: 12px 0 24px 0;
+            min-height: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s ease;
+            text-align: center;
+        }
+
+        .main-display.pop {
+            transform: scale(1.08);
+        }
+
+        .queue-section {
+            background-color: var(--bg-color);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .queue-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .queue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .queue-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--card-color);
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .queue-index {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Am */
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .main-btn {
+            background-color: var(--accent-color);
+            color: #ffffff;
+        }
+
+        .secondary-btn {
+            background-color: var(--btn-secondary);
+            color: var(--btn-secondary-text);
+        }
+
+        .full-btn {
+            grid-column: span 2;
+        }
+
+        button:hover { opacity: 0.95; }
+        button:active { transform: scale(0.96); }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #ef4444;
+            display: inline-block;
+            margin-right: 6px;
+        }
+        .status-dot.active {
+            background-color: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- TOP BAR (Tukar Tema) -->
+        <div class="top-bar">
+            <button id="themeToggle" class="theme-toggle">🌙 Mod Gelap</button>
+        </div>
+
+        <!-- HALAMAN 1: TETAPAN PERKATAAN -->
+        <div id="page1" class="page active">
+            <div class="page-title">Tetapan Arah</div>
+            <div class="page-subtitle">Sila tetapkan 4 perkataan anda</div>
+            
+            <div class="input-grid">
+                <div class="input-wrapper">
+                    <span class="input-label">Perkataan 1</span>
+                    <input type="text" class="word-input" value="Depan" id="input0">
+                </div>
+                <div class="input-wrapper">
+                    <span class="input-label">Perkataan 2</span>
+                    <input type="text" class="word-input" value="Belakang" id="input1">
+                </div>
+                <div class="input-wrapper">
+                    <span class="input-label">Perkataan 3</span>
+                    <input type="text" class="word-input" value="Kiri" id="input2">
+                </div>
+                <div class="input-wrapper">
+                    <span class="input-label">Perkataan 4</span>
+                    <input type="text" class="word-input" value="Kanan" id="input3">
+                </div>
+            </div>
+
+            <button id="nextBtn" class="main-btn">SETERUSNYA & MULA</button>
+        </div>
+
+        <!-- HALAMAN 2: RUANG MAINAN -->
+        <div id="page2" class="page">
+            <!-- SEJARAH -->
+            <div id="history" class="history-section"></div>
+
+            <!-- TEKS AKTIF UTAMA -->
+            <div id="mainWord" class="main-display">Sedia</div>
+
+            <!-- 5 SETERUSNYA -->
+            <div class="queue-section">
+                <div class="queue-title">
+                    <span id="statusDot" class="status-dot"></span>
+                    5 Seterusnya
+                </div>
+                <div id="queue" class="queue-list"></div>
+            </div>
+
+            <!-- KAWALAN UTAMA -->
+            <div class="controls">
+                <button id="pauseBtn" class="secondary-btn">▶️ AUTO</button>
+                <button id="generateBtn" class="main-btn">MANUAL</button>
+                <button id="backBtn" class="secondary-btn full-btn">⚙️ TUKAR PERKATAAN</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Global
+        let words = ["Depan", "Belakang", "Kiri", "Kanan"];
+        let currentWord = "";
+        let wordQueue = [];
+        let wordHistory = [];
+        let autoInterval = null;
+
+        // Elemen DOM
+        const page1 = document.getElementById("page1");
+        const page2 = document.getElementById("page2");
+        const nextBtn = document.getElementById("nextBtn");
+        const backBtn = document.getElementById("backBtn");
+        
+        const mainDisplay = document.getElementById("mainWord");
+        const queueDisplay = document.getElementById("queue");
+        const historyDisplay = document.getElementById("history");
+        const generateBtn = document.getElementById("generateBtn");
+        const pauseBtn = document.getElementById("pauseBtn");
+        const themeToggle = document.getElementById("themeToggle");
+        const statusDot = document.getElementById("statusDot");
+
+        // Ambil fungsi rawak kata aktif
+        function getRandomWord() {
+            const activeWords = words.filter(w => w.trim() !== "");
+            if (activeWords.length === 0) return "...";
+            return activeWords[Math.floor(Math.random() * activeWords.length)];
+        }
+
+        // Isi queue (barisan) arahan awal
+        function initQueue() {
+            wordQueue = [];
+            for (let i = 0; i < 5; i++) {
+                wordQueue.push(getRandomWord());
+            }
+            updateQueueUI();
+        }
+
+        function updateQueueUI() {
+            queueDisplay.innerHTML = "";
+            wordQueue.forEach((word, index) => {
+                const div = document.createElement("div");
+                div.className = "queue-item";
+                
+                const wordText = document.createElement("span");
+                wordText.textContent = word;
+
+                const indexText = document.createElement("span");
+                indexText.className = "queue-index";
+                indexText.textContent = `+#${index + 1}`;
+
+                div.appendChild(wordText);
+                div.appendChild(indexText);
+                queueDisplay.appendChild(div);
+            });
+        }
+
+        function updateHistoryUI() {
+            historyDisplay.innerHTML = "";
+            wordHistory.forEach(word => {
+                const span = document.createElement("span");
+                span.className = "history-item";
+                span.textContent = word;
+                historyDisplay.appendChild(span);
+            });
+        }
+
+        // Logik penukaran teks utama
+        function nextWord() {
+            if (currentWord && currentWord !== "Sedia" && currentWord !== "...") {
+                wordHistory.push(currentWord);
+                if (wordHistory.length > 3) {
+                    wordHistory.shift();
+                }
+                updateHistoryUI();
+            }
+
+            currentWord = wordQueue.shift();
+            mainDisplay.textContent = currentWord;
+
+            mainDisplay.classList.remove("pop");
+            void mainDisplay.offsetWidth; 
+            mainDisplay.classList.add("pop");
+
+            wordQueue.push(getRandomWord());
+            updateQueueUI();
+        }
+
+        // Fungsi Hentikan Auto Play
+        function stopAutoPlay() {
+            if (autoInterval) {
+                clearInterval(autoInterval);
+                autoInterval = null;
+                pauseBtn.textContent = "▶️ AUTO";
+                statusDot.classList.remove("active");
+            }
+        }
+
+        // Fungsi Mulakan Auto Play
+        function toggleAutoPlay() {
+            if (autoInterval) {
+                stopAutoPlay();
+            } else {
+                nextWord();
+                autoInterval = setInterval(nextWord, 2000);
+                pauseBtn.textContent = "⏸️ JEDA";
+                statusDot.classList.add("active");
+            }
+        }
+
+        // --- NAVIGATION LOGIC ---
+
+        // Pindah dari Halaman 1 ke Halaman 2
+        nextBtn.addEventListener("click", () => {
+            // Ambil data terbaru dari input
+            words[0] = document.getElementById("input0").value;
+            words[1] = document.getElementById("input1").value;
+            words[2] = document.getElementById("input2").value;
+            words[3] = document.getElementById("input3").value;
+
+            // Reset permainan apabila mula set baharu
+            currentWord = "Sedia";
+            mainDisplay.textContent = currentWord;
+            wordHistory = [];
+            updateHistoryUI();
+            
+            // Jana barisan giliran baharu
+            initQueue();
+
+            // Tukar skrin paparan
+            page1.classList.remove("active");
+            page2.classList.add("active");
+        });
+
+        // Kembali ke Halaman 1 (Tukar Kata)
+        backBtn.addEventListener("click", () => {
+            stopAutoPlay(); // Pastikan auto-play berhenti jika pengguna mahu ubah setting
+            page2.classList.remove("active");
+            page1.classList.add("active");
+        });
+
+        // --- CONTROLS EVENT ---
+        generateBtn.addEventListener("click", () => {
+            if (autoInterval) stopAutoPlay();
+            nextWord();
+        });
+
+        pauseBtn.addEventListener("click", toggleAutoPlay);
+
+        // Mod Gelap
+        themeToggle.addEventListener("click", () => {
+            document.body.classList.toggle("dark-theme");
+            if (document.body.classList.contains("dark-theme")) {
+                themeToggle.textContent = "☀️ Mod Cerah";
+            } else {
+                themeToggle.textContent = "🌙 Mod Gelap";
+            }
+        });
+    </script>
+
+</body>
+</html>
